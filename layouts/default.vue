@@ -1,217 +1,109 @@
 <template>
-  <div :data-theme="theme">
-    <div id="prog" :style="{ transform: `scaleX(${scrollProgress})` }"></div>
-    <div class="bar">Free worldwide shipping on orders over ₹2,999</div>
-    
-    <TheHeader
-      :categories="categories"
-      :wishlistCount="wishlistCount"
-      :bagCount="bagCount"
-      :user="user"
-      @search="handleSearch"
-      @open-auth="isAuthModalOpen = true"
-      @open-wishlist="openDrawer('wishlist')"
-      @open-bag="openDrawer('bag')"
-    />
+  <div class="app">
+    <a href="#main" class="skip">Skip to content</a>
 
-    <main id="app">
+    <IntroCurtain />
+    <LuxCursor />
+    <!-- film grain: a whisper of texture that makes flat colour feel printed -->
+    <div class="grain" aria-hidden="true" />
+
+    <!-- scroll progress, driven purely by CSS scroll-timeline -->
+    <div class="progress" aria-hidden="true" />
+
+    <div class="announce">
+      <div class="announce__track">
+        <span v-for="n in 2" :key="n" class="announce__set" :aria-hidden="n === 2">
+          <span>Free worldwide shipping over {{ money(FREE_SHIPPING_AT) }}</span>
+          <span>✦</span>
+          <span>15-day easy returns</span>
+          <span>✦</span>
+          <span>100% authentic, sourced from 12 countries</span>
+          <span>✦</span>
+          <span>Free samples with every order</span>
+          <span>✦</span>
+        </span>
+      </div>
+    </div>
+
+    <TheHeader :categories="categories" />
+
+    <main id="main">
       <slot />
     </main>
 
     <TheFooter />
 
-    <!-- Modals and Drawers -->
-    <AuthModal
-      :isOpen="isAuthModalOpen"
-      @close="isAuthModalOpen = false"
-      @auth-success="loadData"
-    />
-    
-    <div v-if="activeDrawer" class="modal-backdrop" @click.self="activeDrawer = null">
-      <dialog open class="side">
-        <div class="row">
-          <h2>{{ activeDrawer === 'bag' ? 'Your bag' : 'Your wishlist' }}</h2>
-          <button @click="activeDrawer = null">✕</button>
-        </div>
-        
-        <div v-if="drawerItems.length > 0">
-          <div v-for="item in drawerItems" :key="item.id" class="line">
-            <div class="pic">
-              <ProductArt
-                :name="item.name"
-                :color="item.color"
-                :shape="item.shape"
-                :index="item.index"
-              />
-            </div>
-            <div>
-              {{ item.name }}<br />
-              {{ formatMoney(item.price) }}<br />
-              <template v-if="activeDrawer === 'bag'">
-                <button class="chip" @click="updateBagQty(item.id, bag[item.id] - 1)">−</button>
-                {{ bag[item.id] }}
-                <button class="chip" @click="updateBagQty(item.id, bag[item.id] + 1)">+</button>
-              </template>
-              <template v-else>
-                <button class="n" @click="addToBag(item.id)">Add to bag</button>
-              </template>
-            </div>
-            <button
-              @click="activeDrawer === 'bag' ? removeFromBag(item.id) : toggleWishlist(item.id)"
-            >
-              ✕
-            </button>
-          </div>
-          
-          <template v-if="activeDrawer === 'bag' && subtotal > 0">
-            <div class="sum">
-              <span>Subtotal</span>
-              <span>{{ formatMoney(subtotal) }}</span>
-            </div>
-            <div class="sum">
-              <span>Shipping</span>
-              <span>{{ shipping === 0 ? 'Free' : formatMoney(shipping) }}</span>
-            </div>
-            <div class="sum serif" style="font-size: 22px">
-              <span>Total</span>
-              <span>{{ formatMoney(subtotal + shipping) }}</span>
-            </div>
-            <p>
-              <button class="btn" style="width: 100%" @click="checkout">Checkout</button>
-            </p>
-          </template>
-        </div>
-        <div v-else>
-          <p>Nothing here yet.</p>
-          <NuxtLink class="btn" to="/shop" @click="activeDrawer = null">Browse products</NuxtLink>
-        </div>
-      </dialog>
-    </div>
-
-    <div id="toast" :class="{ on: toastMessage }" role="status">
-      {{ toastMessage }}
-    </div>
+    <CartDrawer />
+    <QuickView />
+    <CommandPalette />
+    <ToastStack />
   </div>
 </template>
 
 <script setup lang="ts">
-const {
-  bag,
-  wishlist,
-  currency,
-  loadData,
-  bagCount,
-  wishlistCount,
-  updateBagQty,
-  removeFromBag,
-  addToBag,
-  toggleWishlist
-} = useShop()
-
-const { user, loadSession } = useAuth()
-
-const theme = ref('light')
-const categories = ref<any[]>([])
-const allProducts = ref<any[]>([])
-const isAuthModalOpen = ref(false)
-const activeDrawer = ref<'bag' | 'wishlist' | null>(null)
-const toastMessage = ref('')
-const scrollProgress = ref(0)
-
-const { data: cats } = await useAsyncData('layout-categories', () =>
-  $fetch<any[]>('/api/categories')
-)
-categories.value = cats.value || []
-
-const { data: prods } = await useAsyncData('layout-products', () =>
-  $fetch<any[]>('/api/products')
-)
-allProducts.value = prods.value || []
+const { loadData, money, FREE_SHIPPING_AT } = useShop()
+const { loadSession } = useAuth()
+const { initTheme } = useUi()
+const { categories } = await useCatalog()
 
 onMounted(async () => {
+  initTheme()
   await loadSession()
   await loadData()
-  window.addEventListener('scroll', handleScroll)
 })
-
-onUnmounted(() => {
-  window.removeEventListener('scroll', handleScroll)
-})
-
-const handleScroll = () => {
-  const totalHeight = document.body.scrollHeight - window.innerHeight
-  scrollProgress.value = window.scrollY / (totalHeight || 1)
-}
-
-const handleSearch = (query: string) => {
-  if (query) {
-    navigateTo(`/shop?q=${encodeURIComponent(query)}`)
-  }
-}
-
-const openDrawer = (kind: 'bag' | 'wishlist') => {
-  activeDrawer.value = kind
-}
-
-const drawerItems = computed(() => {
-  if (activeDrawer.value === 'bag') {
-    return allProducts.value.filter(p => bag.value[p.id])
-  } else {
-    return allProducts.value.filter(p => wishlist.value.has(p.id))
-  }
-})
-
-const subtotal = computed(() => {
-  return drawerItems.value.reduce((acc, item) => acc + item.price * (bag.value[item.id] || 0), 0)
-})
-
-const shipping = computed(() => {
-  return subtotal.value > 0 && subtotal.value < 2999 ? 199 : 0
-})
-
-const formatMoney = (n: number) => {
-  return currency.value === 'INR'
-    ? '₹' + n.toLocaleString('en-IN')
-    : '$' + (n / 85).toFixed(2)
-}
-
-const showToast = (msg: string) => {
-  toastMessage.value = msg
-  setTimeout(() => {
-    toastMessage.value = ''
-  }, 2000)
-}
-
-const checkout = () => {
-  showToast('Checkout feature coming soon!')
-}
 </script>
 
 <style scoped>
-.modal-backdrop {
+.skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--bg);
+  transform: translateY(-200%);
+}
+.skip:focus { transform: none; }
+
+.grain {
   position: fixed;
   inset: 0;
-  background: rgba(59, 19, 38, 0.5);
-  z-index: 100;
+  z-index: 800;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
 }
+:root[data-theme='dark'] .grain { mix-blend-mode: screen; opacity: 0.04; }
 
-dialog.side {
+.progress {
   position: fixed;
-  top: 0;
-  right: 0;
-  height: 100%;
-  width: min(420px, 100%);
-  margin: 0;
-  border: none;
-  background: var(--bg);
-  padding: 24px;
-  padding-top: calc(24px + env(safe-area-inset-top, 0px));
-  box-shadow: -5px 0 15px rgba(0,0,0,0.1);
-  display: flex;
-  flex-direction: column;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent-2), var(--accent));
+  transform-origin: left;
+  transform: scaleX(0);
+}
+@supports (animation-timeline: scroll()) {
+  .progress { animation: grow linear both; animation-timeline: scroll(root); }
+  @keyframes grow { to { transform: scaleX(1); } }
 }
 
-.auth-modal {
-  z-index: 110;
+/* infinite marquee: two identical sets, slide by exactly one set's width */
+.announce {
+  overflow: hidden;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
+.announce__track { display: flex; width: max-content; animation: marquee 40s linear infinite; }
+.announce:hover .announce__track { animation-play-state: paused; }
+.announce__set { display: flex; gap: 28px; padding: 9px 14px; }
+@keyframes marquee { to { transform: translateX(-50%); } }
 </style>

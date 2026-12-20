@@ -71,6 +71,8 @@ export const setCartQuantity = (userId: string, productId: string, quantity: num
   return cart
 }
 
+export const clearCart = (userId: string) => { carts.set(userId, {}) }
+
 export const removeCartItem = (userId: string, productId: string) => {
   const cart = { ...(carts.get(userId) || {}) }
   delete cart[productId]

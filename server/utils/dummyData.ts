@@ -8,6 +8,8 @@ export const categories = [
 export const products = [
   {
     id: 'rose-dew',
+    image: '1576426863848-c21f53c60b19',
+    gallery: ['1620916297397-a4a5402a3c6c', '1600428877878-1a0fd85beda8'],
     name: 'Rose Dew Face Serum',
     category_id: 'skincare',
     origin: 'South Korea',
@@ -20,6 +22,8 @@ export const products = [
   },
   {
     id: 'camellia-cloud',
+    image: '1599305090598-fe179d501227',
+    gallery: ['1601049541289-9b1b7bbbfe19', '1590439471364-192aa70c0b53'],
     name: 'Camellia Cloud Cream',
     category_id: 'skincare',
     origin: 'Japan',
@@ -31,6 +35,8 @@ export const products = [
   },
   {
     id: 'rice-water',
+    image: '1631729371254-42c2892f0e6e',
+    gallery: ['1590439471364-192aa70c0b53', '1586201375761-83865001e31c'],
     name: 'Rice Water Gentle Cleanser',
     category_id: 'skincare',
     origin: 'South Korea',
@@ -42,6 +48,8 @@ export const products = [
   },
   {
     id: 'velvet-petal',
+    image: '1625093742435-6fa192b6fb10',
+    gallery: ['1487412947147-5cebf100ffc2', '1596462502278-27bfdc403348'],
     name: 'Velvet Petal Lipstick',
     category_id: 'makeup',
     origin: 'France',
@@ -54,6 +62,8 @@ export const products = [
   },
   {
     id: 'peony-bloom',
+    image: '1588405748880-12d1d2a59f75',
+    gallery: ['1615634260167-c8cdede054de', '1518895949257-7621c3c786d7'],
     name: 'Peony Bloom Eau de Parfum',
     category_id: 'fragrance',
     origin: 'France',
@@ -65,6 +75,8 @@ export const products = [
   },
   {
     id: 'argan-gloss',
+    image: '1608571423902-eed4a5ad8108',
+    gallery: ['1522337360788-8b13dee7a37e', '1560869713-7d0a29430803'],
     name: 'Argan Gloss Hair Oil',
     category_id: 'haircare',
     origin: 'Morocco',
@@ -73,5 +85,111 @@ export const products = [
     shape: 'drop',
     color: '#9a6036',
     description: 'A lightweight finishing oil for shine, softness and flyaway control.'
+    },
+  {
+    id: 'midnight-repair',
+    image: '1515377905703-c4788e51af15',
+    gallery: ['1617897903246-719242758050', '1631730359585-38a4935cbec4'],
+    name: 'Midnight Repair Night Oil',
+    category_id: 'skincare',
+    origin: 'France',
+    price: 2890,
+    price_was: 3390,
+    rating: 4.9,
+    shape: 'drop',
+    color: '#5b2a4a',
+    description: 'A night oil with bakuchiol and squalane that wakes skin up smooth.'
+  },
+  {
+    id: 'cherry-tint',
+    image: '1643185539104-3622eb1f0ff6',
+    gallery: ['1616683693504-3ea7e9ad6fec', '1631214540553-ff044a3ff1d4'],
+    name: 'Cherry Gloss Lip Tint',
+    category_id: 'makeup',
+    origin: 'South Korea',
+    price: 990,
+    rating: 4.6,
+    shape: 'tube',
+    color: '#c2183f',
+    description: 'A juicy, buildable tint that stays glossy for hours.'
+  },
+  {
+    id: 'nude-satin',
+    image: '1487412947147-5cebf100ffc2',
+    gallery: ['1625093742435-6fa192b6fb10', '1503236823255-94609f598e71'],
+    name: 'Nude Satin Lipstick',
+    category_id: 'makeup',
+    origin: 'Italy',
+    price: 1490,
+    rating: 4.7,
+    shape: 'lip',
+    color: '#b46a5e',
+    description: 'An everyday your-lips-but-better nude with a soft satin finish.'
+  },
+  {
+    id: 'silk-veil',
+    image: '1601049541289-9b1b7bbbfe19',
+    gallery: ['1503236823255-94609f598e71', '1599305090598-fe179d501227'],
+    name: 'Silk Veil Setting Balm',
+    category_id: 'makeup',
+    origin: 'Japan',
+    price: 1990,
+    rating: 4.5,
+    shape: 'jar',
+    color: '#ead2c6',
+    description: 'A blurring balm that sets make-up with a soft-focus finish.'
+  },
+  {
+    id: 'oud-noir',
+    image: '1631730359585-38a4935cbec4',
+    gallery: ['1615634260167-c8cdede054de', '1590439471364-192aa70c0b53'],
+    name: 'Oud Noir Eau de Parfum',
+    category_id: 'fragrance',
+    origin: 'United Arab Emirates',
+    price: 4590,
+    price_was: 5290,
+    rating: 4.9,
+    shape: 'perf',
+    color: '#3b1d2a',
+    description: 'Smoky oud, saffron and rose for long winter evenings.'
+  },
+  {
+    id: 'neroli-mist',
+    image: '1615634260167-c8cdede054de',
+    gallery: ['1611080626919-7cf5a9dbab5b', '1588405748880-12d1d2a59f75'],
+    name: 'Neroli Morning Body Mist',
+    category_id: 'fragrance',
+    origin: 'Italy',
+    price: 1690,
+    rating: 4.6,
+    shape: 'perf',
+    color: '#f0c98c',
+    description: 'Orange blossom and bergamot in a light, refreshing mist.'
+  },
+  {
+    id: 'hibiscus-mask',
+    image: '1619451334792-150fd785ee74',
+    gallery: ['1519699047748-de8e457a634e', '1522337360788-8b13dee7a37e'],
+    name: 'Hibiscus Bond Hair Mask',
+    category_id: 'haircare',
+    origin: 'India',
+    price: 1390,
+    rating: 4.8,
+    shape: 'jar',
+    color: '#a8324f',
+    description: 'A rich weekly mask that repairs bonds and tames frizz.'
+  },
+  {
+    id: 'scalp-tonic',
+    image: '1617897903246-719242758050',
+    gallery: ['1560869713-7d0a29430803', '1519699047748-de8e457a634e'],
+    name: 'Green Tea Scalp Tonic',
+    category_id: 'haircare',
+    origin: 'Japan',
+    price: 1190,
+    rating: 4.4,
+    shape: 'tube',
+    color: '#7f9a6a',
+    description: 'A cooling scalp tonic with green tea and rosemary.'
   }
 ]

@@ -1,5 +1,6 @@
 export const useShop = () => {
   const { user } = useAuth()
+  const { toast, openDrawer } = useUi()
   const bag = useState<Record<string, number>>('bag', () => ({}))
   const wishlistIds = useState<string[]>('wishlist', () => [])
   const currency = useState('currency', () => 'INR')
@@ -16,8 +17,11 @@ export const useShop = () => {
     } else {
       try {
         const saved = JSON.parse(localStorage.getItem('gg_data') || '{}')
-        if (saved.bag) bag.value = saved.bag
-        if (Array.isArray(saved.wishlist)) wishlistIds.value = saved.wishlist
+        // Products are keyed by their database uuid; drop keys saved by the old
+        // dummy catalogue (slugs like 'rose-dew') so they don't inflate the count.
+        const isUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+        if (saved.bag) bag.value = Object.fromEntries(Object.entries(saved.bag as Record<string, number>).filter(([id]) => isUuid(id)))
+        if (Array.isArray(saved.wishlist)) wishlistIds.value = saved.wishlist.filter(isUuid)
       } catch (error) {
         console.error('Could not read saved shop data.', error)
       }
@@ -33,7 +37,7 @@ export const useShop = () => {
     }
   }
 
-  const addToBag = async (productId: string, qty: number = 1) => {
+  const addToBag = async (productId: string, qty: number = 1, notify = true) => {
     const nextQuantity = (bag.value[productId] || 0) + qty
     bag.value = { ...bag.value, [productId]: nextQuantity }
     if (user.value) {
@@ -47,6 +51,7 @@ export const useShop = () => {
       }
     }
     saveData()
+    if (notify) toast('Added to your bag', { label: 'View bag', run: () => openDrawer('bag') })
   }
 
   const removeFromBag = async (productId: string) => {
@@ -107,12 +112,25 @@ export const useShop = () => {
       }
     }
     saveData()
+    toast(wasWishlisted ? 'Removed from wishlist' : 'Saved to wishlist')
   }
 
   const bagCount = computed(() =>
     Object.values(bag.value).reduce((total, quantity) => total + quantity, 0)
   )
   const wishlistCount = computed(() => wishlistIds.value.length)
+
+  /** Empty the bag after a successful order (the server clears a signed-in user's cart itself). */
+  const clearBag = () => {
+    bag.value = {}
+    saveData()
+  }
+
+  /** Prices are stored in INR; USD is a display conversion. */
+  const money = (n: number) =>
+    currency.value === 'INR'
+      ? new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n)
+      : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n / 85)
 
   return {
     bag,
@@ -124,6 +142,9 @@ export const useShop = () => {
     updateBagQty,
     toggleWishlist,
     bagCount,
-    wishlistCount
+    wishlistCount,
+    money,
+    clearBag,
+    FREE_SHIPPING_AT
   }
 }

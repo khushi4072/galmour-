@@ -1,10 +1,14 @@
-import { products } from '../../utils/dummyData'
 
-export default defineEventHandler(event => {
-  const id = getRouterParam(event, 'id')
-  const product = products.find(item => item.id === id)
-  if (!product) {
-    throw createError({ statusCode: 404, statusMessage: 'Product not found.' })
+/** One product by slug. PostgREST answers 406 when nothing matches: that's our 404. */
+export default defineEventHandler(async event => {
+  const slug = getRouterParam(event, 'id') ?? ''
+  try {
+    return await sbFetch<unknown>(
+      `products?slug=eq.${encodeURIComponent(slug)}&select=*,categories(slug,name)`,
+      { headers: { Accept: 'application/vnd.pgrst.object+json' } }
+    )
+  } catch (error: any) {
+    if (error?.statusCode === 406) throw createError({ statusCode: 404, statusMessage: 'Product not found.' })
+    throw error
   }
-  return product
 })

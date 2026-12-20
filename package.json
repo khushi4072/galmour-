@@ -10,6 +10,7 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
+    "@netlify/nuxt": "^1.0.1",
     "@nuxtjs/supabase": "^2.1.0",
     "@supabase/supabase-js": "^2.120.1",
     "nuxt": "^4.7.1",

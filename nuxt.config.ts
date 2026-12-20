@@ -1,14 +1,21 @@
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
+
 export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',
-  devtools: { enabled: true },
+
+  devtools: {
+    enabled: true
+  },
+
+  // Netlify deployment integration
+  modules: ['@netlify/nuxt'],
+
   srcDir: '.',
+
   css: ['~/assets/css/main.css'],
 
   // Supabase and Razorpay configuration
-  // Public values are supplied through Netlify environment variables.
-  // Secret keys must remain server-side only.
   runtimeConfig: {
     // Private server-side secrets
     supabaseSecretKey: '',
@@ -30,14 +37,21 @@ export default defineNuxtConfig({
   app: {
     head: {
       title: 'The Graceful Glamourr',
-      htmlAttrs: { lang: 'en' },
+
+      htmlAttrs: {
+        lang: 'en'
+      },
+
       meta: [
         { charset: 'utf-8' },
         {
           name: 'viewport',
           content: 'width=device-width, initial-scale=1, viewport-fit=cover'
         },
-        { name: 'theme-color', content: '#ffffff' },
+        {
+          name: 'theme-color',
+          content: '#ffffff'
+        },
         {
           name: 'claude:search',
           content: 'Storefront design concept for The Graceful Glamourr, a worldwide beauty shop. Browse and filter sample products, open product pages, save favourites and fill a shopping bag. Rose pink and blush with serif headings.'
@@ -53,7 +67,10 @@ export default defineNuxtConfig({
       ],
 
       link: [
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        {
+          rel: 'preconnect',
+          href: 'https://fonts.googleapis.com'
+        },
         {
           rel: 'preconnect',
           href: 'https://fonts.gstatic.com',

@@ -11,6 +11,11 @@ export default defineNuxtConfig({
   // Netlify deployment integration
   modules: ['@netlify/nuxt'],
 
+  // Dev only: this project has no edge functions, and their local emulator crashes the dev server
+  netlify: {
+    edgeFunctions: { enabled: false }
+  },
+
   srcDir: '.',
 
   css: ['~/assets/css/main.css'],

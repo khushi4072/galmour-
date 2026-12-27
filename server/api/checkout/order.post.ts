@@ -64,7 +64,7 @@ export default defineEventHandler(async event => {
   return {
     number,
     mode,
-    keyId: mode === 'live' ? useRuntimeConfig().razorpayKeyId : null,
+    keyId: mode === 'live' ? useRuntimeConfig().public.razorpayKeyId : null,
     razorpayOrderId: rzp.id,
     amount: toPaise(amount),
     currency: 'INR'

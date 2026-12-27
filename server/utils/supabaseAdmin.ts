@@ -6,7 +6,7 @@
 export const hasSupabaseSecret = () => !!useRuntimeConfig().supabaseSecretKey
 
 const call = <T>(path: string, init: { method?: string; body?: unknown; prefer?: string } = {}) => {
-  const { supabaseUrl, supabaseSecretKey } = useRuntimeConfig()
+  const { supabaseSecretKey, public: { supabaseUrl } } = useRuntimeConfig()
   return $fetch<T>(`${supabaseUrl}${path}`, {
     method: (init.method ?? 'GET') as any,
     body: init.body as any,

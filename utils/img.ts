@@ -13,6 +13,7 @@ export const img = (src: string | null | undefined, w = 800, h?: number) => {
   if (!src) return ''
   const sizing = `auto=format&fit=crop&w=${w}${h ? `&h=${h}` : ''}&q=80`
   if (!/^https?:\/\//.test(src)) return `https://images.unsplash.com/photo-${src}?${sizing}`
+  if (src.includes('images.pexels.com')) return `${src.split('?')[0]}?auto=compress&cs=tinysrgb${h ? '&fit=crop' : ''}&w=${w}${h ? `&h=${h}` : ''}`
   if (!src.includes('images.unsplash.com')) return src
   return `${src.split('?')[0]}?${sizing}`
 }
@@ -23,6 +24,8 @@ export const srcset = (id: string | null | undefined, ratio?: number, widths = [
 
 /** Editorial photography used around the site. */
 export const photos = {
+  // free Pexels photo: pexels.com/photo/5217926 (the hero film in public/videos is pexels.com/video/9474154, trimmed and tinted)
+  creamHands: 'https://images.pexels.com/photos/5217926/pexels-photo-5217926.jpeg',
   heroSkincare: '1616394584738-fc6e612e71b9',
   heroMakeup: '1616683693504-3ea7e9ad6fec',
   heroFragrance: '1615634260167-c8cdede054de',

@@ -128,7 +128,7 @@
     </div>
 
     <!-- ---------- reviews summary ---------- -->
-    <section id="reviews" class="section reviews reveal">
+    <section id="reviews" v-reveal class="section reviews">
       <div class="reviews__score">
         <span class="eyebrow">Customer reviews</span>
         <p class="big">{{ product.rating }}</p>
@@ -145,7 +145,7 @@
     </section>
 
     <section v-if="related.length" class="section">
-      <div class="section-head reveal">
+      <div v-reveal class="section-head">
         <div>
           <span class="eyebrow">Complete the ritual</span>
           <h2>Pairs well <em>with</em></h2>

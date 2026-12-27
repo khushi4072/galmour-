@@ -1,6 +1,9 @@
 <template>
   <div class="container shop">
     <header class="shop__head">
+      <div class="shop__photo" aria-hidden="true">
+        <ProductImage :key="headPhoto" :id="headPhoto" alt="" :width="1000" sizes="(max-width: 720px) 60vw, 50vw" eager />
+      </div>
       <nav class="crumbs" aria-label="Breadcrumb">
         <NuxtLink to="/">Home</NuxtLink> <span>/</span> <span aria-current="page">{{ title }}</span>
       </nav>
@@ -44,7 +47,7 @@
           <option value="USD">$ USD</option>
         </select>
         <select :value="sort" class="select" aria-label="Sort by" @change="setQuery({ sort: ($event.target as HTMLSelectElement).value })">
-          <option value="featured">Featured</option>
+          <option value="featured">Sort: Featured</option>
           <option value="new">Newest</option>
           <option value="low">Price: low to high</option>
           <option value="high">Price: high to low</option>
@@ -96,6 +99,7 @@ const title = computed(() => {
   if (sale.value && !category.value) return 'Offers'
   return category.value ? categoryName(category.value) || 'All products' : 'All products'
 })
+
 useHead({ title: () => `${title.value} · The Graceful Glamourr` })
 
 const countIn = (slug: string) => products.value.filter(p => p.categories?.slug === slug).length
@@ -123,10 +127,42 @@ const reset = () => {
   maxPrice.value = priceBounds.value[1]
   router.replace({ query: {} })
 }
+
+const headPhotos: Record<string, string> = {
+  skincare: photos.creamHands,
+  makeup: photos.catMakeup,
+  fragrance: photos.catFragrance,
+  haircare: photos.catHaircare
+}
+const headPhoto = computed(() => headPhotos[category.value] ?? photos.offer)
 </script>
 
 <style scoped>
 .shop { padding-top: var(--space-m); }
+.shop__head {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: clamp(170px, 20vw, 270px);
+  padding: var(--space-m) clamp(20px, 4vw, 56px);
+  border-radius: 28px;
+  background: var(--blush);
+  box-shadow: var(--raise);
+}
+.shop__photo {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: 58%;
+  height: 100%;
+  border-radius: 0 28px 28px 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%);
+  mask-image: linear-gradient(90deg, transparent, #000 45%);
+}
+.shop__photo :deep(img) { width: 100%; height: 100%; object-fit: cover; }
 .crumbs { display: flex; gap: 8px; font-size: var(--step--1); color: var(--mute); }
 .crumbs a:hover { color: var(--ink); }
 .shop__head h1 { margin: 12px 0 0; font-size: var(--step-4); }
@@ -147,9 +183,7 @@ const reset = () => {
   background: var(--glass);
   backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--line);
-  transition: top 400ms var(--ease-out);
 }
-:global(html.header-hidden) .toolbar { top: 0; }
 .toolbar__chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
 .toolbar__chips .chip { flex: none; }
 .count { font-size: 11px; opacity: 0.55; font-variant-numeric: tabular-nums; }
@@ -214,7 +248,7 @@ const reset = () => {
 .empty p { color: var(--mute); }
 
 @media (max-width: 720px) {
-  .toolbar { top: 0; }
+  .toolbar { position: static; }
   .toolbar__right { width: 100%; }
   .range { flex: 1; }
 }

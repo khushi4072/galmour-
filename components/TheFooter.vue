@@ -24,7 +24,7 @@
       <div class="cols">
         <div class="brand-col">
           <NuxtLink to="/" class="brand">The Graceful <span>Glamourr</span></NuxtLink>
-          <p>Worldwide beauty, carefully chosen. Authentic skincare, makeup, fragrance and haircare from 12 countries.</p>
+          <p>Worldwide beauty, carefully chosen. Authentic skincare, makeup, fragrance and haircare from around the world.</p>
           <div class="social">
             <a v-for="s in socials" :key="s" href="#" :aria-label="s" @click.prevent><AppIcon :name="s" /></a>
           </div>
@@ -68,8 +68,8 @@ const columns = [
   ] },
   { title: 'Help', links: [
     { label: 'Track an order', to: '/' },
-    { label: 'Shipping & delivery', to: '/' },
-    { label: 'Returns & refunds', to: '/' },
+    { label: 'Shipping & delivery', to: '/#faq' },
+    { label: 'Returns & refunds', to: '/#faq' },
     { label: 'Contact us', to: '/' }
   ] },
   { title: 'Company', links: [
@@ -131,7 +131,7 @@ const columns = [
   gap: var(--space-l);
   padding-block: var(--space-l);
 }
-.brand { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.03em; }
+.brand { font-family: var(--font-display); font-size: 1.4rem; font-weight: 600; letter-spacing: -0.02em; }
 .brand span { color: var(--accent); }
 .brand-col p { max-width: 34ch; margin-top: 12px; color: var(--ink-2); font-size: var(--step--1); line-height: 1.7; }
 .social { display: flex; gap: 8px; margin-top: 20px; }
@@ -185,7 +185,7 @@ const columns = [
 }
 @media (max-width: 560px) {
   .news__icon { display: none; }
-  .news { grid-template-columns: 1fr; }
+  .news { grid-template-columns: minmax(0, 1fr); }
   .cols { grid-template-columns: 1fr 1fr; gap: var(--space-m); }
   .bottom { flex-direction: column; align-items: flex-start; }
 }

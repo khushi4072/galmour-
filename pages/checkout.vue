@@ -321,7 +321,7 @@ const onDismiss = () => {
 }
 .summary h2 { display: flex; justify-content: space-between; align-items: baseline; font-size: var(--step-1); margin-bottom: 18px; }
 .summary h2 small { color: var(--mute); font-size: var(--step--1); font-weight: 400; }
-.lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; max-height: 42vh; overflow: auto; }
+.lines { list-style: none; margin: 0; padding: 8px 0 0; display: grid; gap: 14px; max-height: 42vh; overflow: auto; }
 .lines li { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; }
 .lines__pic { position: relative; border-radius: 12px; overflow: visible; }
 .lines__pic :deep(img) { border-radius: 12px; }

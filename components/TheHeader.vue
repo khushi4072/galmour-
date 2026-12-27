@@ -1,5 +1,5 @@
 <template>
-  <header class="header" :class="{ 'is-scrolled': scrolled, 'is-hidden': hidden }">
+  <header class="header" :class="{ 'is-scrolled': scrolled }">
     <div class="container header__inner">
       <button class="icon-btn header__menu" aria-label="Open menu" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">
         <AppIcon :name="menuOpen ? 'close' : 'menu'" />
@@ -32,7 +32,6 @@
         <button class="search-trigger" @click="paletteOpen = true">
           <AppIcon name="search" />
           <span>Search</span>
-          <kbd>{{ isMac ? '⌘' : 'Ctrl' }} K</kbd>
         </button>
         <button class="icon-btn search-icon" aria-label="Search" @click="paletteOpen = true">
           <AppIcon name="search" />
@@ -68,26 +67,15 @@ const { paletteOpen, openDrawer, theme, toggleTheme } = useUi()
 
 const menuOpen = ref(false)
 const scrolled = ref(false)
-const hidden = ref(false)
-const isMac = ref(true)
 
-/* Smart header: glassy once you scroll, hides when scrolling down, returns when scrolling up */
-let lastY = 0
-const onScroll = () => {
-  const y = window.scrollY
-  scrolled.value = y > 8
-  hidden.value = y > 400 && y > lastY && !menuOpen.value
-  lastY = y
-}
+/* Glassy background once you scroll; the header itself always stays in reach */
+const onScroll = () => { scrolled.value = window.scrollY > 8 }
 
 onMounted(() => {
-  isMac.value = /Mac|iPhone|iPad/.test(navigator.platform)
   window.addEventListener('scroll', onScroll, { passive: true })
 })
 onUnmounted(() => window.removeEventListener('scroll', onScroll))
 watch(() => route.fullPath, () => { menuOpen.value = false })
-// let other sticky elements (e.g. the shop toolbar) know whether the header is showing
-watch(hidden, h => document.documentElement.classList.toggle('header-hidden', h))
 </script>
 
 <style scoped>
@@ -95,7 +83,7 @@ watch(hidden, h => document.documentElement.classList.toggle('header-hidden', h)
   position: sticky;
   top: 0;
   z-index: 40;
-  transition: transform 400ms var(--ease-out), background-color var(--dur), box-shadow var(--dur);
+  transition: background-color var(--dur), box-shadow var(--dur);
 }
 .header.is-scrolled {
   background: var(--glass);
@@ -103,7 +91,6 @@ watch(hidden, h => document.documentElement.classList.toggle('header-hidden', h)
   -webkit-backdrop-filter: saturate(180%) blur(18px);
   box-shadow: 0 1px 0 var(--line);
 }
-.header.is-hidden { transform: translateY(-100%); }
 
 .header__inner {
   display: flex;
@@ -158,15 +145,6 @@ watch(hidden, h => document.documentElement.classList.toggle('header-hidden', h)
 .search-trigger:hover { box-shadow: inset 0 0 0 1px var(--line); }
 .search-trigger svg { width: 18px; height: 18px; }
 .search-trigger span { min-width: 90px; text-align: left; }
-kbd {
-  padding: 3px 8px;
-  border-radius: 7px;
-  background: var(--surface);
-  font: 500 11px var(--font-body);
-  color: var(--ink-2);
-  box-shadow: 0 1px 0 var(--line);
-}
-
 .header__menu, .search-icon, .nav__extra { display: none; }
 
 /* badge bounces when the count changes */

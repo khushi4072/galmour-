@@ -5,7 +5,7 @@
    2. Base        reset + element defaults
    3. Primitives  .container .btn .chip .field .icon-btn .eyebrow .badge
    4. Layout      .section .section-head .product-grid
-   5. Motion      .reveal (scroll-driven), view transitions, skeletons
+   5. Motion      v-reveal ([data-reveal]), view transitions, skeletons
    Component-specific styles live in each component's <style scoped>.
    ========================================================================== */
 
@@ -38,8 +38,8 @@
   --night: oklch(20% 0.04 350);
   --glass: color-mix(in oklch, var(--bg) 72%, transparent);
 
-  /* one clean sans-serif family for everything; hierarchy comes from size and weight */
-  --font-display: 'Inter', system-ui, -apple-system, sans-serif;
+  /* elegant serif for headings, clean sans-serif for everything you read or tap */
+  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
 
   /* fluid type: scales smoothly between a 360px phone and a 1440px desktop */
@@ -57,12 +57,15 @@
   --space-xl: clamp(4rem, 3rem + 5vw, 8rem);
 
   --radius-s: 10px;
-  --radius-m: 18px;
-  --radius-l: 28px;
+  --radius-m: 12px;
+  --radius-l: 18px;
   --radius-pill: 999px;
 
   --shadow-s: 0 1px 2px oklch(23% 0.045 350 / 0.06), 0 2px 8px oklch(23% 0.045 350 / 0.04);
   --shadow-m: 0 4px 12px oklch(23% 0.045 350 / 0.06), 0 16px 40px oklch(23% 0.045 350 / 0.08);
+  /* raised surfaces: a hairline and three soft layers of shadow, like paper under studio light */
+  --raise: 0 0 0 1px oklch(45% 0.1 358 / 0.05), 0 2px 4px oklch(35% 0.08 355 / 0.04), 0 10px 20px -6px oklch(35% 0.08 355 / 0.08), 0 28px 48px -20px oklch(35% 0.08 355 / 0.16);
+  --raise-hi: 0 0 0 1px oklch(45% 0.1 358 / 0.05), 0 4px 8px oklch(35% 0.08 355 / 0.05), 0 20px 36px -8px oklch(35% 0.08 355 / 0.13), 0 48px 72px -28px oklch(35% 0.08 355 / 0.26);
   --shadow-l: 0 24px 80px oklch(23% 0.045 350 / 0.18);
 
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -129,9 +132,9 @@ body {
 h1, h2, h3, h4 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 h1 { font-size: var(--step-4); }
@@ -170,19 +173,13 @@ s { color: var(--mute); }
   display: inline-flex;
   align-items: center;
   gap: 0.6em;
-  font-size: var(--step--1);
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--accent);
 }
-.eyebrow::before {
-  content: '';
-  width: 1.6em;
-  height: 1px;
-  background: currentColor;
-}
-
+.eyebrow::before { content: '/'; }
 .btn {
   --btn-bg: var(--ink);
   --btn-fg: var(--bg);
@@ -195,11 +192,11 @@ s { color: var(--mute); }
   gap: 0.6em;
   min-height: 48px;
   padding: 0 1.6em;
-  border-radius: var(--radius-pill);
+  border-radius: 12px;
   background: var(--btn-bg);
   color: var(--btn-fg);
   font-weight: 500;
-  font-size: var(--step-0);
+  font-size: 15px;
   white-space: nowrap;
   transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur) var(--ease-out);
 }
@@ -222,8 +219,13 @@ s { color: var(--mute); }
 .btn:hover .arrow { transform: translateX(4px); }
 
 .btn--accent { --btn-bg: var(--accent); --btn-fg: var(--accent-ink); }
-.btn--accent::before { background: var(--ink); }
-.btn--accent:hover { color: var(--bg); }
+.btn--accent {
+  background: linear-gradient(180deg, color-mix(in oklch, var(--accent), white 7%), var(--accent));
+  box-shadow: inset 0 1px 0 oklch(100% 0 0 / 0.22), 0 10px 20px -10px oklch(50% 0.18 2 / 0.55);
+}
+.btn--accent::before { content: none; }
+.btn--accent:hover { color: var(--accent-ink); transform: translateY(-2px); box-shadow: inset 0 1px 0 oklch(100% 0 0 / 0.22), 0 16px 26px -10px oklch(50% 0.18 2 / 0.6); }
+.btn--accent:active { transform: none; }
 
 .btn--ghost {
   --btn-bg: transparent;
@@ -344,20 +346,20 @@ s { color: var(--mute); }
 
 /* 5. MOTION ---------------------------------------------------------------- */
 
-/* Scroll-driven reveal: pure CSS, runs off the main thread.
-   Browsers without animation-timeline simply show the content. */
-@supports (animation-timeline: view()) {
-  .reveal {
-    animation: reveal linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 60%;
-  }
-  @keyframes reveal {
-    from { opacity: 0; transform: translateY(40px) scale(0.98); }
-    to { opacity: 1; transform: none; }
-  }
-}
+/* v-reveal (plugins/reveal.ts): rises softly while any photo inside settles into place.
+   Only opacity, translate and scale move, so it stays smooth on phones. */
+[data-reveal='wait'] { opacity: 0; }
+[data-reveal='in'] { animation: reveal-up 900ms var(--ease-expo) var(--reveal-delay, 0ms) both; }
+[data-reveal='in'] .photo { animation: photo-settle 1400ms var(--ease-expo) var(--reveal-delay, 0ms) both; }
+@keyframes reveal-up { from { opacity: 0; translate: 0 32px; } }
+@keyframes photo-settle { from { scale: 1.1; } }
 
+/* v-tilt (plugins/tilt.ts): leans towards the mouse. Children with --z float above the surface. */
+[data-tilt] {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 500ms var(--ease-out), box-shadow 500ms var(--ease-out);
+}
 /* View Transitions: a soft cross-fade with a slight lift for page changes */
 ::view-transition-old(root) { animation: 220ms var(--ease-in-out) both vt-out; }
 ::view-transition-new(root) { animation: 380ms var(--ease-out) both vt-in; }

@@ -66,7 +66,7 @@ export default defineNuxtConfig({
       // Set theme before first paint
       script: [
         {
-          innerHTML: "try{var d=document.documentElement,t=localStorage.getItem('gg_theme')||'light';d.dataset.theme=t;if(!sessionStorage.getItem('gg_intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.dataset.intro='on'}catch(e){}",
+          innerHTML: "try{document.documentElement.dataset.theme=localStorage.getItem('gg_theme')||'light'}catch(e){}",
           tagPosition: 'head'
         }
       ],
@@ -83,7 +83,7 @@ export default defineNuxtConfig({
         },
         {
           rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap'
+          href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap'
         }
       ]
     }

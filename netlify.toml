@@ -1,5 +1,7 @@
 [build]
   command = "npm run build"
+  # Nuxt's Netlify preset writes the site here, not to .output/public
+  publish = "dist"
 
 [build.environment]
   NODE_VERSION = "22"
